@@ -1,0 +1,350 @@
+===
+Variables of every literal type
+===
+
+.Name = 'game'
+.Count = -12
+.Flag = true
+.Empty = ''
+
+---
+
+(source_file
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (string
+        (single_quoted))))
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (decimal)))
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (boolean)))
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (string))))
+
+===
+Concatenation and subtraction
+===
+
+.Flags = ' /c'
+       + ' /nologo'
+       - ' /c'
+
+---
+
+(source_file
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (string
+        (single_quoted)))
+    (concatenate
+      (string
+        (single_quoted)))
+    (subtract
+      (string
+        (single_quoted)))))
+
+===
+Scopes, arrays and structs
+===
+
+{
+  ^Paths + { 'src', 'include', }
+}
+.Target = [ .Platform = 'x64', .Depth = 2 ]
+
+---
+
+(source_file
+  (array
+    (compound
+      (usage
+        (identifier))
+      (concatenate
+        (array
+          (string
+            (single_quoted))
+          (string
+            (single_quoted))))))
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (struct
+        (compound
+          (usage
+            (identifier))
+          (assign
+            (string
+              (single_quoted))))
+        (compound
+          (usage
+            (identifier))
+          (assign
+            (decimal)))))))
+
+===
+Function calls
+===
+
+Library( 'engine' )
+{
+  Using( .Target )
+  .CompilerOptions = '"%1" /Fo"%2" $Flags$'
+}
+
+---
+
+(source_file
+  (call
+    (identifier)
+    (arguments
+      (string
+        (single_quoted)))
+    (array
+      (call
+        (identifier)
+        (arguments
+          (usage
+            (identifier))))
+      (compound
+        (usage
+          (identifier))
+        (assign
+          (string
+            (single_quoted)
+            (placeholder
+              (decimal))
+            (single_quoted)
+            (placeholder
+              (decimal))
+            (single_quoted)
+            (interpolation
+              (identifier))))))))
+
+===
+Loops and conditions
+===
+
+ForEach( .Cfg in .Configs, .Arch in .Arches )
+{
+  If( .Cfg not in .Skipped )
+  {
+    Print( 'building $Cfg$' )
+  }
+}
+
+---
+
+(source_file
+  (call
+    (identifier)
+    (arguments
+      (in
+        (usage
+          (identifier))
+        (usage
+          (identifier)))
+      (in
+        (usage
+          (identifier))
+        (usage
+          (identifier))))
+    (array
+      (call
+        (identifier)
+        (arguments
+          (not_in
+            (usage
+              (identifier))
+            (usage
+              (identifier))))
+        (array
+          (call
+            (identifier)
+            (arguments
+              (string
+                (single_quoted)
+                (interpolation
+                  (identifier))))))))))
+
+===
+User functions
+===
+
+function Announce( .Who )
+{
+  Print( .Who )
+}
+Announce( 'tests' )
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (arguments
+      (usage
+        (identifier)))
+    (array
+      (call
+        (identifier)
+        (arguments
+          (usage
+            (identifier))))))
+  (call
+    (identifier)
+    (arguments
+      (string
+        (single_quoted)))))
+
+===
+Logic and comparison
+===
+
+.Ok = !.Skip && ( .Depth >= 1 ) || .Force == true
+
+---
+
+(source_file
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (logic
+        (not
+          (usage
+            (identifier)))
+        (and
+          (parenthesis
+            (compare
+              (usage
+                (identifier))
+              (decimal))))
+        (or
+          (compare
+            (usage
+              (identifier))
+            (boolean)))))))
+
+===
+Percent signs and escapes
+===
+
+.Line = '100% %TEMP% ^'%3^' %* %@'
+
+---
+
+(source_file
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (string
+        (single_quoted)
+        (single_quoted)
+        (single_quoted)
+        (single_quoted)
+        (single_quoted)
+        (single_quoted)
+        (single_quoted)
+        (escape_sequence)
+        (placeholder
+          (decimal))
+        (escape_sequence)
+        (single_quoted)
+        (placeholder)
+        (single_quoted)
+        (placeholder)))))
+
+===
+Dynamic names
+===
+
+."Out_$Arch$" = ."In_$Arch$" 
+
+---
+
+(source_file
+  (compound
+    (usage
+      (string
+        (double_quoted)
+        (interpolation
+          (identifier))))
+    (assign
+      (usage
+        (string
+          (double_quoted)
+          (interpolation
+            (identifier)))))))
+
+===
+Preprocessor
+===
+
+#once
+#define HOST_X64
+#if __WINDOWS__ && !exists( CI )
+  #import TEMP
+  #include "toolchains/msvc.bff"
+#else // other hosts
+  #undef HOST_X64 ; not needed
+#endif
+
+---
+
+(source_file
+  (once)
+  (define
+    (identifier))
+  (if
+    (and
+      (identifier)
+      (not
+        (call
+          (identifier)
+          (identifier)))))
+  (import
+    (identifier))
+  (include
+    (string
+      (double_quoted)))
+  (else
+    (comment))
+  (undef
+    (identifier)
+    (comment))
+  (endif))
+
+===
+Comments
+===
+
+; semicolon comment
+// slash comment
+.a = 1 // trailing
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (compound
+    (usage
+      (identifier))
+    (assign
+      (decimal)))
+  (comment))

@@ -1,0 +1,27 @@
+{
+  "grammars": [
+    {
+      "name": "fastbuild",
+      "camelcase": "Fastbuild",
+      "scope": "source.fastbuild",
+      "path": ".",
+      "file-types": ["bff"],
+      "highlights": "queries/highlights.scm",
+      "locals": "queries/locals.scm",
+      "injection-regex": "^(fastbuild|bff)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "FASTBuild grammar for tree-sitter",
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-fastbuild"
+    },
+    "authors": [
+      {
+        "name": "Dmitry Shirshov"
+      }
+    ]
+  }
+}
